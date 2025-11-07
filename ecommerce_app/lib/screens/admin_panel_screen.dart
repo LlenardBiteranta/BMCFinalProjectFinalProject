@@ -1,3 +1,4 @@
+import 'package:ecommerce_app/screens/admin_chat_list_screen.dart';
 import 'package:ecommerce_app/screens/admin_order_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -86,7 +87,7 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
                 icon: const Icon(Icons.list_alt),
                 label: const Text('Manage All Orders'),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.indigo, // A different color
+                  backgroundColor: Colors.indigo,
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   textStyle: const TextStyle(fontSize: 16),
                 ),
@@ -94,6 +95,21 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
                   Navigator.of(context).push(
                     MaterialPageRoute(
                       builder: (context) => const AdminOrderScreen(),
+                    ),
+                  );
+                },
+              ),
+              const SizedBox(height: 10),
+              ElevatedButton.icon(
+                icon: const Icon(Icons.chat_bubble_outline),
+                label: const Text('View User Chats'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.blue[700],
+                ),
+                onPressed: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (context) => const AdminChatListScreen(),
                     ),
                   );
                 },
@@ -118,7 +134,7 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
                           return 'Please enter an image URL';
                         }
                         if (!value.startsWith('http')) {
-                          return 'Please enter a valid URL (e.g., http://...)' ;
+                          return 'Please enter a valid URL (e.g., http://...)';
                         }
                         return null;
                       },
