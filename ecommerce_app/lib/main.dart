@@ -14,26 +14,31 @@ const Color kLightBrown = Color(0xFFD2B48C);
 const Color kOffWhite = Color(0xFFF8F4F0);
 
 void main() async {
+  // Ensure Flutter is ready.
   WidgetsBinding widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
+  
+  // Keep the splash screen visible.
   FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
 
+  // Initialize Firebase.
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
 
+  // Set auth persistence.
   await FirebaseAuth.instance.setPersistence(Persistence.LOCAL);
 
-  final cartProvider = CartProvider();
-  cartProvider.initializeAuthListener();
-
+  // --- NEW, SAFER WAY ---
+  // We go back to the standard way of running the app.
+  // The CartProvider will be created by the MultiProvider now.
   runApp(
-    ChangeNotifierProvider.value(
-      value: cartProvider,
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => CartProvider()),
+      ],
       child: const MyApp(),
     ),
   );
-
-  FlutterNativeSplash.remove();
 }
 
 class MyApp extends StatelessWidget {

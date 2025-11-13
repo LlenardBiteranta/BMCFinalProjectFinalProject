@@ -4,8 +4,8 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 class ChatScreen extends StatefulWidget {
-  final String chatRoomId; 
-  final String? userName; 
+  final String chatRoomId;
+  final String? userName;
 
   const ChatScreen({
     super.key,
@@ -20,10 +20,9 @@ class ChatScreen extends StatefulWidget {
 class _ChatScreenState extends State<ChatScreen> {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
   final FirebaseAuth _auth = FirebaseAuth.instance;
-
   final TextEditingController _messageController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
-  
+
   @override
   void initState() {
     super.initState();
@@ -33,13 +32,12 @@ class _ChatScreenState extends State<ChatScreen> {
   Future<void> _markMessagesAsRead() async {
     final User? currentUser = _auth.currentUser;
     if (currentUser == null) return;
-    
+
     if (currentUser.uid == widget.chatRoomId) {
       await _firestore.collection('chats').doc(widget.chatRoomId).set({
         'unreadByUserCount': 0,
       }, SetOptions(merge: true));
-    } 
-    else { 
+    } else {
       await _firestore.collection('chats').doc(widget.chatRoomId).set({
         'unreadByAdminCount': 0,
       }, SetOptions(merge: true));
@@ -54,7 +52,7 @@ class _ChatScreenState extends State<ChatScreen> {
 
     final String messageText = _messageController.text.trim();
     _messageController.clear();
-    
+
     final timestamp = FieldValue.serverTimestamp();
 
     try {
@@ -73,12 +71,11 @@ class _ChatScreenState extends State<ChatScreen> {
         'lastMessage': messageText,
         'lastMessageAt': timestamp,
       };
-      
+
       if (currentUser.uid == widget.chatRoomId) {
         parentDocData['userEmail'] = currentUser.email;
         parentDocData['unreadByAdminCount'] = FieldValue.increment(1);
-      } 
-      else { 
+      } else {
         parentDocData['unreadByUserCount'] = FieldValue.increment(1);
       }
 
@@ -92,7 +89,6 @@ class _ChatScreenState extends State<ChatScreen> {
         duration: const Duration(milliseconds: 300),
         curve: Curves.easeOut,
       );
-
     } catch (e) {
       print("Error sending message: $e");
     }
@@ -116,7 +112,6 @@ class _ChatScreenState extends State<ChatScreen> {
                   .collection('messages')
                   .orderBy('createdAt', descending: false)
                   .snapshots(),
-              
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting) {
                   return const Center(child: CircularProgressIndicator());
@@ -127,9 +122,9 @@ class _ChatScreenState extends State<ChatScreen> {
                 if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
                   return const Center(child: Text('Say hello!'));
                 }
-                
+
                 final messages = snapshot.data!.docs;
-                
+
                 return ListView.builder(
                   controller: _scrollController,
                   itemCount: messages.length,
@@ -144,7 +139,6 @@ class _ChatScreenState extends State<ChatScreen> {
               },
             ),
           ),
-
           Padding(
             padding: const EdgeInsets.all(8.0),
             child: Row(

@@ -54,18 +54,22 @@ class CartProvider with ChangeNotifier {
       if (user == null) {
         print('User logged out, clearing cart.');
         _userId = null;
-        _items = [];
+        _items = []; 
         _initialFetch = null;
       } else {
         print('User logged in: ${user.uid}. Fetching cart...');
         _userId = user.uid;
-        _initialFetch = _fetchCart();
+        _initialFetch = _fetchCart(); 
       }
       notifyListeners();
     });
   }
 
   List<CartItem> get items => _items;
+
+  int get itemCount {
+    return _items.fold(0, (total, item) => total + item.quantity);
+  }
 
   double get subtotal {
     double total = 0.0;
@@ -81,10 +85,6 @@ class CartProvider with ChangeNotifier {
 
   double get totalPriceWithVat {
     return subtotal + vat;
-  }
-
-  int get itemCount {
-    return _items.fold(0, (total, item) => total + item.quantity);
   }
 
   Future<void> _fetchCart() async {
@@ -116,20 +116,16 @@ class CartProvider with ChangeNotifier {
     }
   }
 
-  void addItem(String id, String name, double price, int quantity) {
+  void addItem(String id, String name, double price, int quantity) async {
+    await _initialFetch;
     var index = _items.indexWhere((item) => item.id == id);
     if (index != -1) {
       _items[index].quantity += quantity;
     } else {
-      _items.add(CartItem(
-        id: id,
-        name: name,
-        price: price,
-        quantity: quantity,
-      ));
+      _items.add(CartItem(id: id, name: name, price: price, quantity: quantity));
     }
-    _saveCart();
     notifyListeners();
+    await _saveCart();
   }
 
   Future<void> removeItem(String id) async {
@@ -140,19 +136,16 @@ class CartProvider with ChangeNotifier {
   }
 
   Future<void> placeOrder() async {
+    await _initialFetch;
     if (_userId == null || _items.isEmpty) {
       throw Exception('Cart is empty or user is not logged in.');
     }
-
     try {
-      final List<Map<String, dynamic>> cartData = 
-          _items.map((item) => item.toJson()).toList();
-      
+      final List<Map<String, dynamic>> cartData = _items.map((item) => item.toJson()).toList();
       final double sub = subtotal;
       final double v = vat;
       final double total = totalPriceWithVat;
       final int count = itemCount;
-
       await _firestore.collection('orders').add({
         'userId': _userId,
         'items': cartData,
@@ -163,7 +156,6 @@ class CartProvider with ChangeNotifier {
         'status': 'Pending',
         'createdAt': FieldValue.serverTimestamp(),
       });
-
     } catch (e) {
       print('Error placing order: $e');
       throw e;

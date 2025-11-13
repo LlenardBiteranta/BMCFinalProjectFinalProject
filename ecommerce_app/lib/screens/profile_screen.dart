@@ -65,9 +65,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Future<void> _signOut() async {
-    final navigator = Navigator.of(context);
     await _auth.signOut();
-    navigator.popUntil((route) => route.isFirst);
   }
 
   @override
